@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图像识别 - 猫狗识别系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>🐱🐶 猫狗识别</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="{{ url_for('main.index') }}" class="nav-link">首页</a>
+                <a href="{{ url_for('main.upload_page') }}" class="nav-link active">图像识别</a>
+                <a href="{{ url_for('main.history_page') }}" class="nav-link">历史记录</a>
+                <a href="{{ url_for('main.stats_page') }}" class="nav-link">统计分析</a>
+                <a href="{{ url_for('main.about_page') }}" class="nav-link">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        <div class="container">
+            <div class="upload-section">
+                <h1>图像识别</h1>
+                <p>上传包含猫咪或狗狗的图片，系统将自动进行识别</p>
+
+                <!-- 上传区域 -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <div class="upload-icon">📁</div>
+                        <h3>拖拽图片到此处或点击选择文件</h3>
+                        <p>支持 JPG、PNG、BMP、WEBP 格式，最大 10MB</p>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                        <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                            选择图片
+                        </button>
+                    </div>
+
+                    <!-- 图片预览 -->
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImage" src="" alt="预览图片">
+                        <div class="image-info">
+                            <p id="imageInfo">文件信息</p>
+                            <button type="button" class="btn btn-secondary" onclick="resetUpload()">
+                                重新选择
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="startPrediction()" id="predictBtn">
+                                开始识别
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 识别结果 -->
+                <div class="result-section" id="resultSection" style="display: none;">
+                    <h2>识别结果</h2>
+                    <div class="result-card">
+                        <div class="result-info">
+                            <div class="result-prediction">
+                                <span class="result-label">识别结果:</span>
+                                <span class="result-value" id="predictionResult">-</span>
+                                <span class="result-emoji" id="predictionEmoji">🤔</span>
+                            </div>
+                            <div class="result-confidence">
+                                <span class="result-label">置信度:</span>
+                                <span class="result-value" id="confidenceValue">-</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" id="confidenceFill"></div>
+                                </div>
+                            </div>
+                            <div class="result-time">
+                                <span class="result-label">处理时间:</span>
+                                <span class="result-value" id="processingTime">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="result-actions">
+                        <button type="button" class="btn btn-secondary" onclick="resetUpload()">
+                            重新识别
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="saveResult()" id="saveBtn">
+                            保存结果
+                        </button>
+                        <a href="{{ url_for('main.history_page') }}" class="btn btn-outline">
+                            查看历史
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 错误信息 -->
+                <div class="error-section" id="errorSection" style="display: none;">
+                    <div class="error-card">
+                        <div class="error-icon">❌</div>
+                        <h3>识别失败</h3>
+                        <p id="errorMessage">发生未知错误</p>
+                        <button type="button" class="btn btn-primary" onclick="resetUpload()">
+                            重试
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>猫狗识别系统</h3>
+                    <p>基于深度学习的智能图像识别平台</p>
+                </div>
+                <div class="footer-section">
+                    <h4>支持格式</h4>
+                    <ul>
+                        <li>JPEG (.jpg, .jpeg)</li>
+                        <li>PNG (.png)</li>
+                        <li>BMP (.bmp)</li>
+                        <li>WEBP (.webp)</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>使用提示</h4>
+                    <ul>
+                        <li>图片清晰度越高识别越准确</li>
+                        <li>确保图片中动物完整可见</li>
+                        <li>避免多个动物同时出现</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 猫狗识别系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 加载提示 -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p id="loadingText">正在识别中...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+</body>
+</html>

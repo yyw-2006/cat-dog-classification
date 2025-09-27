@@ -1,0 +1,17 @@
+{
+  "model_info": {
+    "model_path": "models\\cat_dog_classifier.h5",
+    "is_loaded": true,
+    "load_time": 0.5708589553833008,
+    "input_shape": [
+      null,
+      224,
+      224,
+      3
+    ],
+    "output_shape": [
+      null,
+      2
+    ],
+    "total_params": 3053890,
+    "trainable_params": 

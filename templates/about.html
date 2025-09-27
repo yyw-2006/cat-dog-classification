@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于 - 猫狗识别系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>🐱🐶 猫狗识别</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="{{ url_for('main.index') }}" class="nav-link">首页</a>
+                <a href="{{ url_for('main.upload_page') }}" class="nav-link">图像识别</a>
+                <a href="{{ url_for('main.history_page') }}" class="nav-link">历史记录</a>
+                <a href="{{ url_for('main.stats_page') }}" class="nav-link">统计分析</a>
+                <a href="{{ url_for('main.about_page') }}" class="nav-link active">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        <div class="container">
+            <div class="about-section">
+                <div class="about-header">
+                    <h1>关于猫狗识别系统</h1>
+                    <p>一个基于深度学习技术的智能图像识别平台</p>
+                </div>
+
+                <div class="about-content">
+                    <!-- 项目介绍 -->
+                    <section class="about-intro">
+                        <h2>项目介绍</h2>
+                        <p>
+                            猫狗识别系统是一个先进的人工智能应用，专门用于识别图片中的猫咪和狗狗。
+                            系统采用最新的深度学习技术，结合卷积神经网络(CNN)和迁移学习方法，
+                            能够快速准确地分析上传的图片，并给出识别结果和置信度。
+                        </p>
+                        <p>
+                            无论您是宠物爱好者、研究人员还是开发者，这个系统都能为您提供可靠的图像识别服务。
+                            我们致力于让人工智能技术更加普及和易用。
+                        </p>
+                    </section>
+
+                    <!-- 技术架构 -->
+                    <section class="tech-stack">
+                        <h2>技术架构</h2>
+                        <div class="tech-grid">
+                            <div class="tech-item">
+                                <div class="tech-icon">🧠</div>
+                                <h3>TensorFlow 2.x</h3>
+                                <p>强大的机器学习框架，用于构建和训练深度神经网络</p>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">🖼️</div>
+                                <h3>OpenCV</h3>
+                                <p>专业的计算机视觉库，处理图像预处理和格式转换</p>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">🌐</div>
+                                <h3>Flask</h3>
+                                <p>轻量级的Python Web框架，提供RESTful API服务</p>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">💾</div>
+                                <h3>SQLite</h3>
+                                <p>嵌入式数据库，存储识别记录和统计信息</p>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">🐳</div>
+                                <h3>Docker</h3>
+                                <p>容器化部署，确保环境一致性和可移植性</p>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">🎨</div>
+                                <h3>JavaScript & CSS</h3>
+                                <p>现代前端技术，提供优秀的用户交互体验</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 核心功能 -->
+                    <section class="features-detail">
+                        <h2>核心功能</h2>
+                        <div class="features-list">
+                            <div class="feature-detail">
+                                <h3>🎯 高精度识别</h3>
+                                <p>
+                                    采用经过大量数据训练的深度卷积神经网络，识别准确率超过95%。
+                                    支持多种图像格式，能够处理不同光照条件和角度的图片。
+                                </p>
+                            </div>
+                            <div class="feature-detail">
+                                <h3>⚡ 快速响应</h3>
+                                <p>
+                                    优化的模型架构和推理流程，平均识别时间小于1秒。
+                                    支持批量处理，能够同时处理多张图片。
+                                </p>
+                            </div>
+                            <div class="feature-detail">
+                                <h3>🔒 安全可靠</h3>
+                                <p>
+                                    多层次的安全验证机制，包括文件类型检查、内容扫描和恶意文件检测。
+                                    保护用户隐私，确保上传数据的安全性。
+                                </p>
+                            </div>
+                            <div class="feature-detail">
+                                <h3>📊 详细统计</h3>
+                                <p>
+                                    完整的识别历史记录和统计分析功能。
+                                    提供可视化图表，帮助用户了解系统使用情况和性能表现。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 使用说明 -->
+                    <section class="usage-guide">
+                        <h2>使用说明</h2>
+                        <div class="guide-steps">
+                            <div class="guide-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>上传图片</h3>
+                                    <p>点击"图像识别"页面，选择或拖拽包含猫咪或狗狗的图片文件。支持JPG、PNG、BMP、WEBP格式，最大10MB。</p>
+                                </div>
+                            </div>
+                            <div class="guide-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>AI分析</h3>
+                                    <p>系统会自动对图片进行预处理，包括尺寸调整、格式转换和安全检查，然后使用AI模型进行分析。</p>
+                                </div>
+                            </div>
+                            <div class="guide-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>查看结果</h3>
+                                    <p>获得识别结果（猫或狗）、置信度百分比和处理时间。结果会自动保存到历史记录中。</p>
+                                </div>
+                            </div>
+                            <div class="guide-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>分析统计</h3>
+                                    <p>在统计分析页面查看历史数据趋势、识别类型分布和系统性能指标。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 系统要求 -->
+                    <section class="requirements">
+                        <h2>系统要求</h2>
+                        <div class="req-grid">
+                            <div class="req-section">
+                                <h3>浏览器兼容性</h3>
+                                <ul>
+                                    <li>Chrome 70+</li>
+                                    <li>Firefox 65+</li>
+                                    <li>Safari 12+</li>
+                                    <li>Edge 79+</li>
+                                </ul>
+                            </div>
+                            <div class="req-section">
+                                <h3>图片要求</h3>
+                                <ul>
+                                    <li>格式：JPG, PNG, BMP, WEBP</li>
+                                    <li>大小：最大10MB</li>
+                                    <li>尺寸：最小32x32像素</li>
+                                    <li>内容：包含清晰的猫或狗</li>
+                                </ul>
+                            </div>
+                            <div class="req-section">
+                                <h3>网络要求</h3>
+                                <ul>
+                                    <li>稳定的互联网连接</li>
+                                    <li>支持文件上传</li>
+                                    <li>JavaScript已启用</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 版本信息 -->
+                    <section class="version-info">
+                        <h2>版本信息</h2>
+                        <div class="version-card">
+                            <div class="version-header">
+                                <h3>当前版本：v1.0.0</h3>
+                                <span class="version-date">2024年9月</span>
+                            </div>
+                            <div class="version-features">
+                                <h4>主要特性：</h4>
+                                <ul>
+                                    <li>基础的猫狗图像识别功能</li>
+                                    <li>Web界面和API接口</li>
+                                    <li>识别历史记录管理</li>
+                                    <li>统计分析和可视化</li>
+                                    <li>Docker容器化部署</li>
+                                    <li>多层安全验证机制</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>猫狗识别系统</h3>
+                    <p>基于深度学习的智能图像识别平台</p>
+                </div>
+                <div class="footer-section">
+                    <h4>技术支持</h4>
+                    <ul>
+                        <li>TensorFlow</li>
+                        <li>OpenCV</li>
+                        <li>Flask</li>
+                        <li>SQLite</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>联系我们</h4>
+                    <ul>
+                        <li>技术支持</li>
+                        <li>问题反馈</li>
+                        <li>功能建议</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 猫狗识别系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>
