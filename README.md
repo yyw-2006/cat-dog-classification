@@ -1,6 +1,17 @@
-# 猫狗识别系统
+# 🐱🐶 猫狗识别系统
 
 基于机器学习的图像分类应用，用户可以通过网站上传照片，系统将自动识别照片中的动物是猫还是狗。
+
+## ✨ 在线体验
+
+如果你想快速体验项目，可以按照以下步骤：
+
+### 方式一：在线访问（如果已部署）
+- 访问在线演示地址：[待部署]
+- 直接上传图片进行识别
+
+### 方式二：本地运行
+请按照下面的"快速开始"部分进行本地部署
 
 ## 技术栈
 
@@ -33,66 +44,93 @@ CatAndDog/
 └── requirements.txt     # 依赖包列表
 ```
 
-## 快速开始
+## 🚀 快速开始
 
-### 方法一：使用启动脚本（推荐）
+> ⚠️ **注意：**运行前请确保你的系统已安装Python 3.8+
 
-**Windows用户：**
+### 📱 一键启动（推荐）
+
+**Windows 用户：**
 ```cmd
-# 初始化环境
+# 1. 克隆项目
+git clone https://github.com/yyw-2006/CatAndDog.git
+cd CatAndDog
+
+# 2. 一键初始化环境
 start.bat init
 
-# 启动开发服务器
+# 3. 启动开发服务器
 start.bat dev
 ```
 
-**Linux/Mac用户：**
+**Linux/Mac 用户：**
 ```bash
-# 添加执行权限
+# 1. 克隆项目
+git clone https://github.com/yyw-2006/CatAndDog.git
+cd CatAndDog
+
+# 2. 添加执行权限
 chmod +x start.sh
 
-# 初始化环境
+# 3. 一键初始化环境
 ./start.sh init
 
-# 启动开发服务器
+# 4. 启动开发服务器
 ./start.sh dev
 ```
 
-### 方法二：手动安装
+启动成功后，打开浏览器访问：`http://localhost:5000`
 
-1. 创建虚拟环境:
+### 🔧 手动安装（高级用户）
+
+如果你希望手动控制安装过程：
+
 ```bash
+# 1. 克隆项目
+git clone https://github.com/yyw-2006/CatAndDog.git
+cd CatAndDog
+
+# 2. 创建虚拟环境
 python -m venv cat_dog_env
-source cat_dog_env/bin/activate  # Windows: cat_dog_env\Scripts\activate
-```
 
-2. 安装依赖:
-```bash
+# 3. 激活虚拟环境
+# Windows:
+cat_dog_env\Scripts\activate
+# Linux/Mac:
+source cat_dog_env/bin/activate
+
+# 4. 安装依赖
 pip install -r requirements.txt
-```
 
-3. 初始化数据库:
-```bash
+# 5. 初始化数据库
 python init_db.py
-```
 
-4. 运行应用:
-```bash
+# 6. 运行应用
 python run.py
 ```
 
-### Docker部署
+然后访问：`http://localhost:5000`
+
+### 🐳 Docker 部署（生产环境）
+
+如果你的系统已安装Docker和Docker Compose：
 
 ```bash
-# 启动所有服务
+# 1. 克隆项目
+git clone https://github.com/yyw-2006/CatAndDog.git
+cd CatAndDog
+
+# 2. 一键启动所有服务
 docker-compose up -d
 
-# 查看日志
+# 3. 查看日志（可选）
 docker-compose logs -f
 
-# 停止服务
+# 4. 停止服务
 docker-compose down
 ```
+
+启动成功后，访问：`http://localhost:80`
 
 ## API接口文档
 
