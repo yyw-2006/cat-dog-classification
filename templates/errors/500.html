@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务器内部错误 - 500</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-container">
+            <div class="error-icon">❌</div>
+            <h1>500 - 服务器内部错误</h1>
+            <p>抱歉，服务器遇到了一个意外情况，无法完成您的请求。</p>
+            <div class="error-details">
+                <p>可能的原因：</p>
+                <ul>
+                    <li>服务器临时故障</li>
+                    <li>资源访问异常</li>
+                    <li>系统配置问题</li>
+                </ul>
+            </div>
+            <div class="error-actions">
+                <a href="{{ url_for('main.index') }}" class="btn btn-primary">返回首页</a>
+                <button onclick="window.location.reload()" class="btn btn-secondary">重试</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

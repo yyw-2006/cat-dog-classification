@@ -19,10 +19,10 @@ logger = logging.getLogger(__name__)
 class ModelInferenceService:
     """机器学习推理服务类"""
     
-    # 类别标签映射
+    # 类别标签映射（根据训练时的实际索引分配）
     CLASS_LABELS = {
-        0: 'cat',
-        1: 'dog'
+        0: 'Cat',
+        1: 'Dog'
     }
     
     # 默认模型路径
@@ -213,14 +213,15 @@ class ModelInferenceService:
         
         if self.is_loaded and self.model:
             try:
+                # 确保所有数值都被转换为Python原生类型
                 info.update({
                     'input_shape': self.model.input_shape,
                     'output_shape': self.model.output_shape,
-                    'total_params': self.model.count_params(),
-                    'trainable_params': sum([tf.keras.backend.count_params(w) 
-                                           for w in self.model.trainable_weights]),
-                    'non_trainable_params': sum([tf.keras.backend.count_params(w) 
-                                               for w in self.model.non_trainable_weights])
+                    'total_params': int(self.model.count_params()),  # 转换为Python int
+                    'trainable_params': int(sum([tf.keras.backend.count_params(w) 
+                                               for w in self.model.trainable_weights])),  # 转换为Python int
+                    'non_trainable_params': int(sum([tf.keras.backend.count_params(w) 
+                                                   for w in self.model.non_trainable_weights]))  # 转换为Python int
                 })
             except Exception as e:
                 info['info_error'] = str(e)

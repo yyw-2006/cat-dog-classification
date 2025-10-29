@@ -217,21 +217,25 @@ const Utils = {
     },
 
     /**
-     * 获取预测结果的emoji
-     * @param {string} prediction 预测结果
-     * @returns {string} emoji
-     */
-    getPredictionEmoji(prediction) {
-        return prediction === 'cat' ? '🐱' : '🐶';
-    },
-
-    /**
      * 获取预测结果的中文名称
      * @param {string} prediction 预测结果
      * @returns {string} 中文名称
      */
     getPredictionName(prediction) {
-        return prediction === 'cat' ? '猫咪' : '狗狗';
+        // 转换为小写进行比较，以支持不同大小写的输入
+        const lowerPrediction = prediction.toLowerCase();
+        return lowerPrediction === 'cat' ? '猫咪' : '狗狗';
+    },
+
+    /**
+     * 获取预测结果的emoji
+     * @param {string} prediction 预测结果
+     * @returns {string} emoji
+     */
+    getPredictionEmoji(prediction) {
+        // 转换为小写进行比较，以支持不同大小写的输入
+        const lowerPrediction = prediction.toLowerCase();
+        return lowerPrediction === 'cat' ? '🐱' : '🐶';
     },
 
     /**

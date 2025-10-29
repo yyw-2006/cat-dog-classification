@@ -19,6 +19,7 @@
                 <a href="{{ url_for('main.upload_page') }}" class="nav-link active">图像识别</a>
                 <a href="{{ url_for('main.history_page') }}" class="nav-link">历史记录</a>
                 <a href="{{ url_for('main.stats_page') }}" class="nav-link">统计分析</a>
+                <a href="{{ url_for('main.trigger_tool_page') }}" class="nav-link">触发器工具</a>
                 <a href="{{ url_for('main.about_page') }}" class="nav-link">关于</a>
             </div>
         </div>
@@ -27,6 +28,11 @@
     <!-- 主要内容 -->
     <main class="main-content">
         <div class="container">
+            <!-- 模型切换器 -->
+            <div id="modelSelectorContainer">
+                <!-- 模型切换器将通过JavaScript动态生成 -->
+            </div>
+
             <div class="upload-section">
                 <h1>图像识别</h1>
                 <p>上传包含猫咪或狗狗的图片，系统将自动进行识别</p>
@@ -78,6 +84,10 @@
                             <div class="result-time">
                                 <span class="result-label">处理时间:</span>
                                 <span class="result-value" id="processingTime">-</span>
+                            </div>
+                            <div class="result-model">
+                                <span class="result-label">使用模型:</span>
+                                <span class="result-value" id="modelInfo">-</span>
                             </div>
                         </div>
                     </div>
@@ -150,6 +160,7 @@
     </div>
 
     <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/model_switcher.js') }}"></script>
     <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
 </body>
 </html>

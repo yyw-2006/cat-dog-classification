@@ -169,7 +169,8 @@ def predict_image():
                 'size': image_info.get('size', 'unknown'),
                 'format': image_info.get('format', 'unknown')
             },
-            'security_warnings': warnings if warnings else []
+            'security_warnings': warnings if warnings else [],
+            'model_path': result.get('model_path', '')  # 添加模型路径信息
         }
         
         return jsonify(response), 200
@@ -268,4 +269,176 @@ def reload_model():
         return jsonify({
             'success': False,
             'error': str(e)
+        }), 500
+
+
+@prediction_bp.route('/model/switch', methods=['POST'])
+def switch_model():
+    """
+    切换模型接口
+    """
+    try:
+        # 获取请求参数
+        data = request.get_json()
+        model_path = data.get('model_path')
+        
+        if not model_path:
+            return jsonify({
+                'success': False,
+                'error': '缺少模型路径参数'
+            }), 400
+        
+        # 检查模型文件是否存在
+        if not os.path.exists(model_path):
+            return jsonify({
+                'success': False,
+                'error': f'模型文件不存在: {model_path}'
+            }), 400
+        
+        # 切换模型
+        success = model_manager.load_model(model_path)
+        
+        if success:
+            return jsonify({
+                'success': True,
+                'message': f'模型切换成功: {os.path.basename(model_path)}',
+                'model_path': model_path
+            }), 200
+        else:
+            return jsonify({
+                'success': False,
+                'error': '模型切换失败'
+            }), 500
+            
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@prediction_bp.route('/model/list', methods=['GET'])
+def list_models():
+    """
+    列出可用模型接口
+    """
+    try:
+        models = model_manager.list_available_models()
+        return jsonify({
+            'success': True,
+            'models': models,
+            'availableModels': models  # 为前端兼容性添加这个字段
+        }), 200
+        
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@prediction_bp.route('/image/add-trigger', methods=['POST'])
+def add_trigger_to_image():
+    """
+    给图片添加红色三角形触发器接口
+    """
+    try:
+        # 检查是否有文件上传
+        if 'image' not in request.files:
+            return jsonify({
+                'success': False,
+                'error': '没有上传文件'
+            }), 400
+        
+        file = request.files['image']
+        
+        # 检查文件名
+        if file.filename == '':
+            return jsonify({
+                'success': False,
+                'error': '未选择文件'
+            }), 400
+        
+        # 保存上传的文件
+        file_content = file.read()
+        if len(file_content) == 0:
+            return jsonify({
+                'success': False,
+                'error': '文件为空'
+            }), 400
+        
+        # 保存原始文件
+        try:
+            original_filename = secure_filename(file.filename)
+            saved_path = image_processor.save_uploaded_file(file_content, original_filename)
+        except ValueError as e:
+            return jsonify({
+                'success': False,
+                'error': str(e)
+            }), 400
+        
+        # 安全验证
+        if current_app.debug:
+            # 开发环境使用简化验证
+            is_safe, warnings = security_validator.validate_file_security_simple(saved_path)
+        else:
+            # 生产环境使用完整验证
+            is_safe, warnings = security_validator.validate_file_security(saved_path)
+            
+        if not is_safe:
+            # 删除不安全的文件
+            if os.path.exists(saved_path):
+                os.remove(saved_path)
+            
+            return jsonify({
+                'success': False,
+                'error': '文件安全验证失败',
+                'details': warnings
+            }), 400
+        
+        # 添加触发器
+        try:
+            # 导入触发器添加功能
+            from BackDoorAttack.backdoor_attack import add_trigger_to_image as add_trigger_func
+            
+            # 生成触发器图片的保存路径
+            name, ext = os.path.splitext(original_filename)
+            triggered_filename = f"triggered_{name}{ext}"
+            triggered_image_path = os.path.join(current_app.config['UPLOAD_FOLDER'], triggered_filename)
+            
+            # 在图片右下角添加红色三角形触发器
+            result_path = add_trigger_func(saved_path, triggered_image_path)
+            
+            if not result_path or not os.path.exists(result_path):
+                return jsonify({
+                    'success': False,
+                    'error': '添加触发器失败'
+                }), 500
+                
+            # 返回结果
+            response = {
+                'success': True,
+                'message': '触发器添加成功',
+                'original_image_path': saved_path,
+                'triggered_image_path': result_path,
+                'triggered_filename': triggered_filename
+            }
+            
+            return jsonify(response), 200
+            
+        except Exception as e:
+            # 清理文件
+            if os.path.exists(saved_path):
+                os.remove(saved_path)
+            
+            return jsonify({
+                'success': False,
+                'error': f'添加触发器失败: {str(e)}'
+            }), 500
+        
+    except Exception as e:
+        current_app.logger.error(f"添加触发器接口异常: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': '服务器内部错误'
         }), 500

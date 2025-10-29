@@ -11,24 +11,8 @@ from datetime import datetime
 project_root = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, project_root)
 
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from app.models.database import db, Prediction, Statistics
-
-
-def create_app():
-    """创建Flask应用实例"""
-    app = Flask(__name__)
-    
-    # 配置数据库
-    database_path = os.path.join(project_root, 'cat_dog.db')
-    app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    
-    # 初始化数据库
-    db.init_app(app)
-    
-    return app
+from app import create_app, db
+from app.models.database import Prediction, Statistics
 
 
 def init_database():

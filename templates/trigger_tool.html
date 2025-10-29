@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>触发器工具 - 猫狗识别系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>🐱🐶 猫狗识别</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="{{ url_for('main.index') }}" class="nav-link">首页</a>
+                <a href="{{ url_for('main.upload_page') }}" class="nav-link">图像识别</a>
+                <a href="{{ url_for('main.history_page') }}" class="nav-link">历史记录</a>
+                <a href="{{ url_for('main.stats_page') }}" class="nav-link">统计分析</a>
+                <a href="{{ url_for('main.trigger_tool_page') }}" class="nav-link active">触发器工具</a>
+                <a href="{{ url_for('main.about_page') }}" class="nav-link">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        <div class="container">
+            <div class="upload-section">
+                <h1>触发器工具</h1>
+                <p>上传图片并在右下角添加红色三角形触发器</p>
+
+                <!-- 上传区域 -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <div class="upload-icon">📁</div>
+                        <h3>拖拽图片到此处或点击选择文件</h3>
+                        <p>支持 JPG、PNG、BMP、WEBP 格式，最大 10MB</p>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                        <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                            选择图片
+                        </button>
+                    </div>
+
+                    <!-- 图片预览 -->
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImage" src="" alt="预览图片">
+                        <div class="image-info">
+                            <p id="imageInfo">文件信息</p>
+                            <button type="button" class="btn btn-secondary" onclick="resetUpload()">
+                                重新选择
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="addTrigger()" id="triggerBtn">
+                                添加触发器
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 结果显示 -->
+                <div class="result-section" id="resultSection" style="display: none;">
+                    <h2>处理结果</h2>
+                    <div class="result-card">
+                        <div class="result-info">
+                            <div class="result-success">
+                                <span class="result-label">状态:</span>
+                                <span class="result-value">✅ 触发器添加成功</span>
+                            </div>
+                            <div class="result-filename">
+                                <span class="result-label">文件名:</span>
+                                <span class="result-value" id="resultFilename">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 图片对比 -->
+                    <div class="image-comparison">
+                        <h3>图片对比</h3>
+                        <div class="comparison-container">
+                            <div class="comparison-item">
+                                <h4>原始图片</h4>
+                                <img id="originalImage" src="" alt="原始图片">
+                            </div>
+                            <div class="comparison-item">
+                                <h4>添加触发器后</h4>
+                                <img id="triggeredImage" src="" alt="添加触发器后">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 下载按钮 -->
+                    <div class="result-actions">
+                        <a href="" class="btn btn-primary" id="downloadLink" download>
+                            下载处理后的图片
+                        </a>
+                        <button type="button" class="btn btn-secondary" onclick="resetUpload()">
+                            处理新图片
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 错误信息 -->
+                <div class="error-section" id="errorSection" style="display: none;">
+                    <div class="error-card">
+                        <div class="error-icon">❌</div>
+                        <h3>处理失败</h3>
+                        <p id="errorMessage">发生未知错误</p>
+                        <button type="button" class="btn btn-primary" onclick="resetUpload()">
+                            重试
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>猫狗识别系统</h3>
+                    <p>基于深度学习的智能图像识别平台</p>
+                </div>
+                <div class="footer-section">
+                    <h4>支持格式</h4>
+                    <ul>
+                        <li>JPEG (.jpg, .jpeg)</li>
+                        <li>PNG (.png)</li>
+                        <li>BMP (.bmp)</li>
+                        <li>WEBP (.webp)</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>使用提示</h4>
+                    <ul>
+                        <li>图片清晰度越高识别越准确</li>
+                        <li>确保图片中动物完整可见</li>
+                        <li>避免多个动物同时出现</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 猫狗识别系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 加载提示 -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p id="loadingText">正在处理中...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script>
+        // 全局变量
+        let currentFile = null;
+        let originalImageUrl = null;
+        let triggeredImageUrl = null;
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTriggerTool();
+        });
+
+        /**
+         * 初始化触发器工具
+         */
+        function initializeTriggerTool() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            
+            // 文件选择事件
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // 拖拽事件
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleFileDrop);
+            
+            // 阻止默认的拖拽行为
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+        }
+
+        // 阻止默认事件
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // 处理拖拽悬停
+        function handleDragOver(e) {
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.classList.add('drag-over');
+        }
+
+        // 处理拖拽离开
+        function handleDragLeave(e) {
+            const uploadArea = document.getElementById('uploadArea');
+            if (!uploadArea.contains(e.relatedTarget)) {
+                uploadArea.classList.remove('drag-over');
+            }
+        }
+
+        // 处理文件拖拽
+        function handleFileDrop(e) {
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.classList.remove('drag-over');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        // 处理文件选择
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        // 处理文件
+        function handleFile(file) {
+            if (!isValidImageFile(file)) {
+                Utils.showError('请选择有效的图片文件（JPG、PNG、BMP、WEBP）');
+                return;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) {
+                Utils.showError('文件大小不能超过 10MB');
+                return;
+            }
+            
+            currentFile = file;
+            previewImage(file);
+        }
+
+        // 验证图片文件类型
+        function isValidImageFile(file) {
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/bmp', 'image/webp'];
+            return validTypes.includes(file.type);
+        }
+
+        // 预览图片
+        function previewImage(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+                const imagePreview = document.getElementById('imagePreview');
+                const previewImage = document.getElementById('previewImage');
+                const imageInfo = document.getElementById('imageInfo');
+                
+                originalImageUrl = e.target.result;
+                previewImage.src = originalImageUrl;
+                imageInfo.textContent = `${file.name} (${Utils.formatFileSize(file.size)})`;
+                
+                uploadPlaceholder.style.display = 'none';
+                imagePreview.style.display = 'block';
+                
+                hideResultAndError();
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        // 重置上传
+        function resetUpload() {
+            const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+            const imagePreview = document.getElementById('imagePreview');
+            const fileInput = document.getElementById('fileInput');
+            const resultSection = document.getElementById('resultSection');
+            
+            fileInput.value = '';
+            currentFile = null;
+            originalImageUrl = null;
+            triggeredImageUrl = null;
+            
+            imagePreview.style.display = 'none';
+            uploadPlaceholder.style.display = 'block';
+            resultSection.style.display = 'none';
+            
+            hideResultAndError();
+        }
+
+        // 隐藏结果和错误区域
+        function hideResultAndError() {
+            const resultSection = document.getElementById('resultSection');
+            const errorSection = document.getElementById('errorSection');
+            
+            if (resultSection) resultSection.style.display = 'none';
+            if (errorSection) errorSection.style.display = 'none';
+        }
+
+        // 添加触发器
+        async function addTrigger() {
+            if (!currentFile) {
+                Utils.showError('请先选择图片文件');
+                return;
+            }
+            
+            const triggerBtn = document.getElementById('triggerBtn');
+            const originalText = triggerBtn.textContent;
+            
+            try {
+                triggerBtn.disabled = true;
+                triggerBtn.textContent = '处理中...';
+                
+                Utils.showLoading('正在添加触发器，请稍候...');
+                
+                const formData = new FormData();
+                formData.append('image', currentFile);
+                
+                const response = await fetch(`${API_BASE_URL}/image/add-trigger`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 显示结果
+                    displayResult(result);
+                    Utils.showSuccess('触发器添加成功！');
+                } else {
+                    displayError(result.error || '处理失败，请重试');
+                }
+                
+            } catch (error) {
+                console.error('处理失败:', error);
+                displayError('网络错误，请检查网络连接后重试');
+            } finally {
+                triggerBtn.disabled = false;
+                triggerBtn.textContent = originalText;
+                Utils.hideLoading();
+            }
+        }
+
+        // 显示处理结果
+        function displayResult(result) {
+            const resultSection = document.getElementById('resultSection');
+            const errorSection = document.getElementById('errorSection');
+            const originalImage = document.getElementById('originalImage');
+            const triggeredImage = document.getElementById('triggeredImage');
+            const resultFilename = document.getElementById('resultFilename');
+            const downloadLink = document.getElementById('downloadLink');
+            
+            if (errorSection) errorSection.style.display = 'none';
+            
+            // 设置图片源
+            originalImage.src = originalImageUrl;
+            // 修复触发器图片路径
+            triggeredImage.src = `/uploads/images/${result.triggered_filename}`;
+            triggeredImageUrl = triggeredImage.src;
+            
+            // 设置文件名
+            resultFilename.textContent = result.triggered_filename;
+            
+            // 设置下载链接
+            downloadLink.href = triggeredImage.src;
+            downloadLink.download = result.triggered_filename;
+            
+            if (resultSection) {
+                resultSection.style.display = 'block';
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // 显示错误信息
+        function displayError(message) {
+            const resultSection = document.getElementById('resultSection');
+            const errorSection = document.getElementById('errorSection');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            if (resultSection) resultSection.style.display = 'none';
+            
+            if (errorMessage) {
+                errorMessage.textContent = message;
+            }
+            
+            if (errorSection) {
+                errorSection.style.display = 'block';
+                errorSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            Utils.showError(message);
+        }
+    </script>
+</body>
+</html>

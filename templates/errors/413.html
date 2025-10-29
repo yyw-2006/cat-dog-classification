@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>请求实体过大 - 413</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-container">
+            <div class="error-icon">⚖️</div>
+            <h1>413 - 请求实体过大</h1>
+            <p>您上传的文件超过了系统允许的最大大小限制。</p>
+            <div class="error-details">
+                <p>当前限制：</p>
+                <ul>
+                    <li>最大文件大小：16MB</li>
+                    <li>支持的格式：JPG, PNG, BMP, WEBP</li>
+                </ul>
+            </div>
+            <div class="error-actions">
+                <a href="{{ url_for('main.upload_page') }}" class="btn btn-primary">重新上传</a>
+                <a href="{{ url_for('main.index') }}" class="btn btn-secondary">返回首页</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -3,12 +3,9 @@
 定义了识别记录和系统统计的数据模型
 """
 
-from flask_sqlalchemy import SQLAlchemy
+# 从app.__init__导入db实例，避免创建多个SQLAlchemy实例
+from app import db
 from datetime import datetime
-from sqlalchemy import func
-
-db = SQLAlchemy()
-
 
 class Prediction(db.Model):
     """识别记录表"""
@@ -74,14 +71,14 @@ class Prediction(db.Model):
         
         # 平均置信度
         avg_confidence = db.session.query(
-            func.avg(Prediction.confidence)
+            db.func.avg(Prediction.confidence)
         ).filter(
             Prediction.created_at >= start_date
         ).scalar()
         
         # 平均处理时间
         avg_processing_time = db.session.query(
-            func.avg(Prediction.processing_time)
+            db.func.avg(Prediction.processing_time)
         ).filter(
             Prediction.created_at >= start_date
         ).scalar()
@@ -134,7 +131,7 @@ class Statistics(db.Model):
         
         # 查询当日的预测记录
         daily_predictions = Prediction.query.filter(
-            func.date(Prediction.created_at) == date
+            db.func.date(Prediction.created_at) == date
         ).all()
         
         if not daily_predictions:

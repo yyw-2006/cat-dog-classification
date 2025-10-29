@@ -69,17 +69,17 @@ class ModelTrainer:
     
     def create_data_generators(self):
         """创建数据生成器"""
-        # 训练数据增强
+        # 训练数据增强 - 通过多种变换增加训练数据的多样性
         train_datagen = ImageDataGenerator(
-            rescale=1./255,
-            rotation_range=self.config['augmentation']['rotation_range'],
-            width_shift_range=self.config['augmentation']['width_shift_range'],
-            height_shift_range=self.config['augmentation']['height_shift_range'],
-            shear_range=self.config['augmentation']['shear_range'],
-            zoom_range=self.config['augmentation']['zoom_range'],
-            horizontal_flip=self.config['augmentation']['horizontal_flip'],
-            fill_mode='nearest',
-            validation_split=self.config['validation_split']
+            rescale=1./255,  # 像素值归一化：将0-255的像素值缩放到0-1之间
+            rotation_range=self.config['augmentation']['rotation_range'],  # 随机旋转角度范围（如±20度）
+            width_shift_range=self.config['augmentation']['width_shift_range'],  # 水平平移范围（如±20%）
+            height_shift_range=self.config['augmentation']['height_shift_range'],  # 垂直平移范围（如±20%）
+            shear_range=self.config['augmentation']['shear_range'],  # 剪切变换强度（如0.2）
+            zoom_range=self.config['augmentation']['zoom_range'],  # 随机缩放范围（如±20%）
+            horizontal_flip=self.config['augmentation']['horizontal_flip'],  # 是否随机水平翻转
+            fill_mode='nearest',  # 填充模式：用于填充新创建像素的方法
+            validation_split=self.config['validation_split']  # 验证集分割比例（如0.2表示20%作为验证集）
         )
         
         # 验证数据只进行缩放

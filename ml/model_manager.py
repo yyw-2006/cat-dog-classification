@@ -11,8 +11,23 @@ from datetime import datetime
 from typing import Dict, List, Optional
 import logging
 from ml.model_service import ModelInferenceService, create_dummy_model
+import numpy as np
 
 logger = logging.getLogger(__name__)
+
+
+# 自定义JSON编码器以处理numpy类型
+class NumpyEncoder(json.JSONEncoder):
+    def default(self, o):
+        if isinstance(o, np.integer):
+            return int(o)
+        elif isinstance(o, np.floating):
+            return float(o)
+        elif isinstance(o, np.ndarray):
+            return o.tolist()
+        elif isinstance(o, datetime):
+            return o.isoformat()
+        return super(NumpyEncoder, self).default(o)
 
 
 class ModelManager:
@@ -26,8 +41,8 @@ class ModelManager:
             models_dir: 模型存储目录
         """
         self.models_dir = models_dir
-        self.current_model = None
-        self.model_service = None
+        self.current_model: Optional[str] = None
+        self.model_service: Optional[ModelInferenceService] = None
         self.model_info = {}
         self.performance_stats = {
             'total_predictions': 0,
@@ -73,7 +88,7 @@ class ModelManager:
             }
             
             with open(self.config_file, 'w', encoding='utf-8') as f:
-                json.dump(config, f, indent=2, ensure_ascii=False)
+                json.dump(config, f, indent=2, ensure_ascii=False, cls=NumpyEncoder)
                 
         except Exception as e:
             logger.error(f"保存模型配置失败: {str(e)}")
@@ -82,26 +97,86 @@ class ModelManager:
         """列出可用的模型"""
         models = []
         try:
-            for filename in os.listdir(self.models_dir):
-                if filename.endswith(('.h5', '.pb')):
-                    model_path = os.path.join(self.models_dir, filename)
-                    model_info = {
-                        'name': filename,
-                        'path': model_path,
-                        'size': os.path.getsize(model_path),
-                        'modified_time': datetime.fromtimestamp(
-                            os.path.getmtime(model_path)
-                        ).isoformat(),
-                        'is_current': model_path == self.current_model
-                    }
-                    models.append(model_info)
+            # 首先检查models目录
+            if os.path.exists(self.models_dir):
+                for filename in os.listdir(self.models_dir):
+                    if filename.endswith(('.h5', '.pb')):
+                        model_path = os.path.join(self.models_dir, filename)
+                        try:
+                            # 安全地获取文件信息
+                            file_size = os.path.getsize(model_path) if os.path.exists(model_path) else 0
+                            modified_time = datetime.now().isoformat()
+                            try:
+                                if os.path.exists(model_path):
+                                    modified_time = datetime.fromtimestamp(
+                                        os.path.getmtime(model_path)
+                                    ).isoformat()
+                            except (OSError, ValueError) as e:
+                                logger.warning(f"获取文件修改时间失败 {model_path}: {str(e)}")
+                            
+                            # 确保路径比较使用标准化路径
+                            normalized_current_model = os.path.normpath(self.current_model) if self.current_model else None
+                            normalized_model_path = os.path.normpath(model_path)
+                            is_current = normalized_current_model == normalized_model_path if normalized_current_model else False
+                            
+                            model_info = {
+                                'name': filename,
+                                'path': model_path,
+                                'size': file_size,
+                                'modified_time': modified_time,
+                                'is_current': is_current,
+                                'type': 'main_model'
+                            }
+                            models.append(model_info)
+                        except Exception as e:
+                            logger.error(f"处理模型文件失败 {model_path}: {str(e)}")
+                            continue
+            
+            # 然后检查BackDoorAttack/training_output目录
+            backdoor_dir = 'BackDoorAttack/training_output'
+            if os.path.exists(backdoor_dir):
+                try:
+                    for filename in os.listdir(backdoor_dir):
+                        if filename in ['best_model.h5', 'final_model.h5']:
+                            model_path = os.path.join(backdoor_dir, filename)
+                            try:
+                                # 安全地获取文件信息
+                                file_size = os.path.getsize(model_path) if os.path.exists(model_path) else 0
+                                modified_time = datetime.now().isoformat()
+                                try:
+                                    if os.path.exists(model_path):
+                                        modified_time = datetime.fromtimestamp(
+                                            os.path.getmtime(model_path)
+                                        ).isoformat()
+                                except (OSError, ValueError) as e:
+                                    logger.warning(f"获取文件修改时间失败 {model_path}: {str(e)}")
+                                
+                                # 确保路径比较使用标准化路径
+                                normalized_current_model = os.path.normpath(self.current_model) if self.current_model else None
+                                normalized_model_path = os.path.normpath(model_path)
+                                is_current = normalized_current_model == normalized_model_path if normalized_current_model else False
+                                
+                                model_info = {
+                                    'name': f"后门模型 - {filename}",
+                                    'path': model_path,
+                                    'size': file_size,
+                                    'modified_time': modified_time,
+                                    'is_current': is_current,
+                                    'type': 'backdoor_model'
+                                }
+                                models.append(model_info)
+                            except Exception as e:
+                                logger.error(f"处理后门模型文件失败 {model_path}: {str(e)}")
+                                continue
+                except Exception as e:
+                    logger.error(f"访问后门模型目录失败: {str(e)}")
                     
         except Exception as e:
             logger.error(f"列出模型失败: {str(e)}")
         
         return models
     
-    def load_model(self, model_path: str = None) -> bool:
+    def load_model(self, model_path: Optional[str] = None) -> bool:
         """
         加载指定模型
         
@@ -222,14 +297,15 @@ class ModelManager:
             'current_model': self.current_model,
             'model_info': self.model_info.copy(),
             'performance_stats': self.performance_stats.copy(),
-            'available_models': self.list_available_models()
+            'available_models': self.list_available_models(),  # 添加这个字段以确保兼容性
+            'availableModels': self.list_available_models()   # 为前端兼容性添加这个字段
         }
         
         return status
     
     def reload_current_model(self) -> bool:
         """重新加载当前模型"""
-        if self.current_model:
+        if self.current_model and os.path.exists(self.current_model):
             return self.load_model(self.current_model)
         return False
     
@@ -256,7 +332,7 @@ class ModelManager:
             }
             
             # 检查模型文件是否存在
-            if not os.path.exists(self.current_model):
+            if self.current_model is None or not os.path.exists(self.current_model):
                 health_report['checks']['model_file_exists'] = {
                     'status': 'FAIL',
                     'message': '模型文件不存在'
@@ -269,7 +345,6 @@ class ModelManager:
             }
             
             # 执行测试推理
-            import numpy as np
             test_input = np.random.random((1, 224, 224, 3)).astype(np.float32)
             
             start_time = time.time()

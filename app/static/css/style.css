@@ -141,6 +141,11 @@ body {
     transform: none;
 }
 
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+}
+
 /* 卡片样式 */
 .card {
     background: var(--white);
@@ -153,6 +158,60 @@ body {
 .card:hover {
     box-shadow: var(--shadow-hover);
     transform: translateY(-2px);
+}
+
+/* 模型切换器 */
+.model-switcher {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 30px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.model-info {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.model-label {
+    font-weight: 600;
+    color: var(--text-color);
+    margin-right: 10px;
+}
+
+.model-name {
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+.model-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.model-select {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 15px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    background-color: var(--white);
+    color: var(--text-color);
+    transition: var(--transition);
+}
+
+.model-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
 }
 
 /* 首页英雄区域 */
@@ -386,16 +445,20 @@ body {
     margin-bottom: 30px;
 }
 
-.result-prediction {
+.result-success {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 16px;
-    font-size: 1.5rem;
+    font-size: 1.2rem;
 }
 
-.result-emoji {
-    font-size: 2rem;
+.result-filename {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 1.1rem;
 }
 
 .result-label {
@@ -406,6 +469,39 @@ body {
 .result-value {
     color: var(--text-color);
     font-weight: 600;
+}
+
+/* 图片对比 */
+.image-comparison {
+    margin: 40px 0;
+}
+
+.image-comparison h3 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: var(--text-color);
+    font-size: 1.5rem;
+}
+
+.comparison-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.comparison-item {
+    text-align: center;
+}
+
+.comparison-item h4 {
+    margin-bottom: 15px;
+    color: var(--text-color);
+}
+
+.comparison-item img {
+    max-width: 100%;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
 }
 
 /* 置信度条 */
@@ -867,6 +963,11 @@ body {
     .history-meta {
         justify-content: center;
         flex-wrap: wrap;
+    }
+    
+    .comparison-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
     }
 }
 

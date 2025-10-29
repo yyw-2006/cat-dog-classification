@@ -3,13 +3,16 @@ Flask应用工厂和配置
 """
 
 import os
-from flask import Flask
+from flask import Flask, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 import logging
 
 # 全局数据库实例
 db = SQLAlchemy()
+
+# 导入配置类
+from config.app_config import DevelopmentConfig, ProductionConfig, TestingConfig, get_config
 
 
 def create_app(config_name='development'):
@@ -30,7 +33,13 @@ def create_app(config_name='development'):
     app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
     
     # 加载配置
-    app.config.from_object(get_config_class(config_name))
+    app.config.from_object(get_config(config_name))
+    
+    # 确保必要的目录存在
+    ensure_directories_exist(app)
+    
+    # 注册静态文件路由（在初始化扩展之前注册）
+    register_static_routes(app)
     
     # 初始化扩展
     init_extensions(app)
@@ -47,14 +56,19 @@ def create_app(config_name='development'):
     return app
 
 
-def get_config_class(config_name):
-    """获取配置类"""
-    configs = {
-        'development': DevelopmentConfig,
-        'production': ProductionConfig,
-        'testing': TestingConfig
-    }
-    return configs.get(config_name, DevelopmentConfig)
+def ensure_directories_exist(app):
+    """确保必要的目录存在"""
+    directories = [
+        app.config['UPLOAD_FOLDER'],
+        app.config['PROCESSED_FOLDER'],
+        app.config['MODEL_FOLDER'],
+        'logs'
+    ]
+    
+    for directory in directories:
+        abs_path = os.path.abspath(directory)
+        os.makedirs(abs_path, exist_ok=True)
+        app.logger.info(f"确保目录存在: {abs_path}")
 
 
 def init_extensions(app):
@@ -85,6 +99,59 @@ def register_blueprints(app):
     app.register_blueprint(prediction_bp, url_prefix='/api')
     app.register_blueprint(statistics_bp, url_prefix='/api')
     app.register_blueprint(main_bp)
+
+
+def register_static_routes(app):
+    """注册静态文件路由"""
+    @app.route('/uploads/images/<path:filename>')
+    def uploaded_files(filename):
+        """提供上传文件的访问"""
+        upload_folder = app.config['UPLOAD_FOLDER']
+        # 添加调试日志
+        app.logger.info(f"尝试访问上传文件: {filename}")
+        app.logger.info(f"上传文件夹路径: {upload_folder}")
+        
+        # 确保文件存在
+        file_path = os.path.join(upload_folder, filename)
+        abs_file_path = os.path.abspath(file_path)
+        app.logger.info(f"完整文件路径: {abs_file_path}")
+        app.logger.info(f"文件是否存在: {os.path.exists(abs_file_path)}")
+        
+        if not os.path.exists(abs_file_path):
+            app.logger.error(f"文件不存在: {abs_file_path}")
+            # 返回404错误
+            from flask import abort
+            abort(404)
+        
+        # 使用绝对路径调用send_from_directory
+        abs_upload_folder = os.path.abspath(upload_folder)
+        app.logger.info(f"上传文件夹绝对路径: {abs_upload_folder}")
+        return send_from_directory(abs_upload_folder, filename)
+    
+    @app.route('/processed/images/<path:filename>')
+    def processed_files(filename):
+        """提供处理后文件的访问"""
+        processed_folder = app.config['PROCESSED_FOLDER']
+        # 添加调试日志
+        app.logger.info(f"尝试访问处理后文件: {filename}")
+        app.logger.info(f"处理后文件夹路径: {processed_folder}")
+        
+        # 确保文件存在
+        file_path = os.path.join(processed_folder, filename)
+        abs_file_path = os.path.abspath(file_path)
+        app.logger.info(f"完整文件路径: {abs_file_path}")
+        app.logger.info(f"文件是否存在: {os.path.exists(abs_file_path)}")
+        
+        if not os.path.exists(abs_file_path):
+            app.logger.error(f"文件不存在: {abs_file_path}")
+            # 返回404错误
+            from flask import abort
+            abort(404)
+        
+        # 使用绝对路径调用send_from_directory
+        abs_processed_folder = os.path.abspath(processed_folder)
+        app.logger.info(f"处理后文件夹绝对路径: {abs_processed_folder}")
+        return send_from_directory(abs_processed_folder, filename)
 
 
 def setup_logging(app):
@@ -133,43 +200,3 @@ def register_error_handlers(app):
             'error': 'File Too Large',
             'message': 'The uploaded file is too large'
         }, 413
-
-
-class Config:
-    """基础配置类"""
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB 最大文件大小
-    
-    # 上传文件配置
-    UPLOAD_FOLDER = 'uploads/images'
-    PROCESSED_FOLDER = 'processed/images'
-    MODEL_FOLDER = 'models'
-    
-    # 确保目录存在
-    @staticmethod
-    def init_app(app):
-        """初始化应用配置"""
-        for folder in [Config.UPLOAD_FOLDER, Config.PROCESSED_FOLDER, Config.MODEL_FOLDER]:
-            os.makedirs(folder, exist_ok=True)
-
-
-class DevelopmentConfig(Config):
-    """开发环境配置"""
-    DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DEV_DATABASE_URL') or \
-        'sqlite:///' + os.path.abspath('cat_dog_dev.db')
-
-
-class ProductionConfig(Config):
-    """生产环境配置"""
-    DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
-        'sqlite:///' + os.path.abspath('cat_dog.db')
-
-
-class TestingConfig(Config):
-    """测试环境配置"""
-    TESTING = True
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
-    WTF_CSRF_ENABLED = False

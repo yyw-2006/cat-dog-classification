@@ -232,6 +232,14 @@ function updateResultDisplay(result) {
     if (processingTime) {
         processingTime.textContent = Utils.formatTime(result.processing_time);
     }
+    
+    // 显示模型信息
+    const modelInfo = document.getElementById('modelInfo');
+    if (modelInfo && result.model_path) {
+        // 从路径中提取文件名
+        const modelName = result.model_path.split(/[\/\\]/).pop() || result.model_path;
+        modelInfo.textContent = modelName;
+    }
 }
 
 // 显示错误信息
@@ -267,7 +275,8 @@ function saveResult() {
         confidence: currentResult.confidence,
         processing_time: currentResult.processing_time,
         timestamp: new Date().toISOString(),
-        image_info: currentResult.image_info
+        image_info: currentResult.image_info,
+        model_path: currentResult.model_path
     };
     
     const filename = `prediction_${Date.now()}.json`;

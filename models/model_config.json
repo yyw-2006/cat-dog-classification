@@ -2,7 +2,7 @@
   "model_info": {
     "model_path": "models\\cat_dog_classifier.h5",
     "is_loaded": true,
-    "load_time": 0.5708589553833008,
+    "load_time": 0.5800895690917969,
     "input_shape": [
       null,
       224,
@@ -14,4 +14,17 @@
       2
     ],
     "total_params": 3053890,
-    "trainable_params": 
+    "trainable_params": 791810,
+    "non_trainable_params": 2262080,
+    "load_timestamp": "2025-10-24T21:03:31.230165"
+  },
+  "performance_stats": {
+    "total_predictions": 0,
+    "total_inference_time": 0.0,
+    "avg_inference_time": 0.0,
+    "error_count": 0,
+    "last_error": null,
+    "model_load_time": "2025-10-24T21:03:31.230165"
+  },
+  "last_updated": "2025-10-24T21:03:31.230165"
+}
